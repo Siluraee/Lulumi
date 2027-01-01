@@ -19,7 +19,9 @@ def require_owner(user_id):
 
 
 async def guard_interaction(
-    interaction, db, owner_only=False
+    interaction,
+    db,
+    owner_only=False
 ):
     if owner_only and not is_owner(interaction.user.id):
         message = DENIED
@@ -28,31 +30,40 @@ async def guard_interaction(
         message = BLOCKED
 
     else:
-        return True
+        name = (interaction.data or {}).get("name")
+
+        message = await db.unavailable(
+            interaction.user.id,
+            name
+        ) if hasattr(db, "unavailable") else None
+
+        if message is None:
+            return True
 
     if interaction.response.is_done():
         await interaction.followup.send(
             message,
-            ephemeral=True,
+            ephemeral=True
         )
 
     else:
         await interaction.response.send_message(
             message,
-            ephemeral=True,
+            ephemeral=True
         )
 
     return False
 
 
 class GuardedTree(app_commands.CommandTree):
+
     async def interaction_check(self, interaction):
         name = (interaction.data or {}).get("name")
 
         return await guard_interaction(
             interaction,
             self.client.db,
-            owner_only=name == "mod",
+            owner_only=name == "mod"
         )
 
 
@@ -61,7 +72,17 @@ class BotBlocked(commands.CheckFailure):
 
 
 async def prefix_check(ctx):
+
     if await ctx.bot.db.is_banned(ctx.author.id):
         raise BotBlocked(BLOCKED)
+
+    if hasattr(ctx.bot.db, "unavailable"):
+        message = await ctx.bot.db.unavailable(
+            ctx.author.id,
+            ctx.command.name
+        )
+
+        if message:
+            raise BotBlocked(message)
 
     return True
