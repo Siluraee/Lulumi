@@ -61,7 +61,7 @@ class XPConfirm(discord.ui.View):
         if self.done:
             await interaction.response.send_message(
                 "Already answered.",
-                ephemeral=True
+                ephemeral=False
             )
             return
 
@@ -127,7 +127,7 @@ class XPConfirm(discord.ui.View):
         if self.done:
             await interaction.response.send_message(
                 "Already answered.",
-                ephemeral=True
+                ephemeral=False
             )
             return
 
@@ -163,7 +163,7 @@ async def setup(bot):
     async def private(interaction, title, body):
         await interaction.followup.send(
             embed=embed(title, body),
-            ephemeral=True
+            ephemeral=False
         )
 
     async def begin(interaction):
@@ -173,7 +173,7 @@ async def setup(bot):
         ):
             return False
 
-        await interaction.response.defer(ephemeral=True)
+        await interaction.response.defer(ephemeral=False)
 
         return True
 
@@ -265,7 +265,7 @@ async def setup(bot):
         await interaction.followup.send(
             embed=card,
             view=XPConfirm(db, values, text),
-            ephemeral=True
+            ephemeral=False
         )
 
     # FRIENDSHIP ADMINISTRATION
@@ -636,7 +636,7 @@ async def setup(bot):
         await i.followup.send(
             embed=view.page(),
             view=view,
-            ephemeral=True
+            ephemeral=False
         )
 
     @settings.command(
@@ -696,7 +696,7 @@ async def setup(bot):
 
         await i.followup.send(
             embed=card,
-            ephemeral=True
+            ephemeral=False
         )
 
     # BOT PRESENCE AND HEALTH
