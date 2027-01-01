@@ -50,7 +50,7 @@ class Confirmation(OwnerView):
         if self.completed:
             await interaction.response.send_message(
                 "This confirmation has already been answered.",
-                ephemeral=True
+                ephemeral=False
             )
             return
 
